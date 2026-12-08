@@ -21,7 +21,8 @@ val gitBranch: String by lazy {
     val branch = runGitCommand("branch", "--show-current") ?: "unknown"
     """github\.com[:/](.+?)(\.git)?$""".toRegex().find(url)?.groupValues?.get(1).orEmpty() + "/" + branch
 }
-val gitVersionCode: Int by lazy { 5 + gitCommitCount }
+// The version bump commit itself adds one to the commit count.
+val gitVersionCode: Int by lazy { 1004 + gitCommitCount }
 
 fun runGitCommand(vararg args: String): String? = runCatching {
     ProcessBuilder(listOf("git") + args)
@@ -49,7 +50,7 @@ android {
         minSdk = 35
         targetSdk = 37
         versionCode = gitVersionCode
-        versionName = "2.10.166"
+        versionName = "3.3.1.73"
 
         val buildTime = SimpleDateFormat("yyyy-MM-dd HH:mm:ss").apply {
             timeZone = TimeZone.getTimeZone("Asia/Shanghai")
