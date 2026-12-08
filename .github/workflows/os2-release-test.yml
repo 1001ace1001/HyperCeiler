@@ -1,0 +1,47 @@
+name: OS2 Release Test
+
+on:
+  push:
+    branches: [os2]
+    paths:
+      - '.github/workflows/os2-release-test.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  release_test:
+    if: github.ref == 'refs/heads/os2'
+    runs-on: macos-latest
+    steps:
+      - name: Check out the 3.3.1.73 version bump
+        uses: actions/checkout@v6
+        with:
+          # Build the exact version bump from os2, without counting the CI-only commit.
+          ref: 04bbe8d046bf482e7cfa86cda5834f16152c99af
+          fetch-depth: 0
+          submodules: true
+          persist-credentials: false
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+      - name: Build Release with the Android debug key
+        env:
+          GIT_ACTOR: ${{ secrets.GIT_ACTOR || github.actor }}
+          GIT_TOKEN: ${{ secrets.GIT_TOKEN || github.token }}
+        run: |
+          # Without signing.properties the Release variant uses Android's debug signing config.
+          ./gradlew :app:assembleRelease
+      - name: Upload test APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: HyperCeiler-os2-3.3.1.73-release-test
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 7
